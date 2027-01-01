@@ -579,7 +579,7 @@
 })();
 (() => {
   const SHA = "8e0d682cb5cd8065c643aa0835c2588f5b28d581f80fd6199a436e2756faea69", CHAIN = 304, URL_WASM = "lighter-signer.wasm.gz?v=2", DB = "ptLighter", DAYS = 30;
-  const KEEP = ["_createClient", "_createClientByPrv", "_signChangePubKey", "_getRevokePubKeyTransaction", "_signRevokePubKey", "_signCreateOrder", "_signCreateGroupedOrders", "_signCancelOrder", "_signUpdateLeverage", "_createAuthToken", "_resetClients"];
+  const KEEP = ["_createClient", "_createClientByPrv", "_signChangePubKey", "_getRevokePubKeyTransaction", "_signRevokePubKey", "_signCreateOrder", "_signCreateGroupedOrders", "_signCancelOrder", "_signModifyOrder", "_signUpdateLeverage", "_createAuthToken", "_resetClients"];
   const F = {}; let ready = null, cur = null, pend = null;
   const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
   const idb = (mode, fn) => new Promise((ok, ko) => { const o = indexedDB.open(DB, 1); o.onupgradeneeded = () => o.result.createObjectStore("k"); o.onerror = () => ko(o.error);
@@ -612,6 +612,7 @@
     async token() { const c = await need(), x = await run("_createAuthToken", c.acc, c.idx); return { token: x.token, until: x.deadline * 1000 }; },
     async leverage({ m, imf, mode, nonce }) { const c = await need(); return tx(await run("_signUpdateLeverage", c.acc, m, imf, mode, nonce)); },
     async cancel({ m, id, nonce }) { const c = await need(); return tx(await run("_signCancelOrder", c.acc, m, String(id), nonce)); },
+    async modify({ m, id, q, px, nonce }) { const c = await need(); return tx(await run("_signModifyOrder", c.acc, m, String(id), q, px, 0, nonce)); },
     // o : liste d'ordres [cid, taille, prix, vente, type, durée, réduction, déclencheur, expiration] ; g : 0 seul, 1 stop ou objectif, 3 les deux
     async order({ m, g, o, nonce }) { const c = await need(), L = o.map(x => [m, x[0], String(x[1]), String(x[2]), x[3], x[4], x[5], x[6], String(x[7]), x[8]]);
       return tx(g ? await run("_signCreateGroupedOrders", c.acc, g, L.length, ...L.flat(), nonce) : await run("_signCreateOrder", c.acc, ...L[0], nonce)); }
