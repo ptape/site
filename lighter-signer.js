@@ -612,7 +612,7 @@
     async token() { const c = await need(), x = await run("_createAuthToken", c.acc, c.idx); return { token: x.token, until: x.deadline * 1000 }; },
     async leverage({ m, imf, mode, nonce }) { const c = await need(); return tx(await run("_signUpdateLeverage", c.acc, m, imf, mode, nonce)); },
     async cancel({ m, id, nonce }) { const c = await need(); return tx(await run("_signCancelOrder", c.acc, m, String(id), nonce)); },
-    async modify({ m, id, q, px, nonce }) { const c = await need(); return tx(await run("_signModifyOrder", c.acc, m, String(id), q, px, 0, nonce)); },
+    async modify({ m, id, q, px, tr, nonce }) { const c = await need(); return tx(await run("_signModifyOrder", c.acc, m, String(id), q, px, tr || 0, nonce)); },
     // o : liste d'ordres [cid, taille, prix, vente, type, durée, réduction, déclencheur, expiration] ; g : 0 seul, 1 stop ou objectif, 3 les deux
     async order({ m, g, o, nonce }) { const c = await need(), L = o.map(x => [m, x[0], String(x[1]), String(x[2]), x[3], x[4], x[5], x[6], String(x[7]), x[8]]);
       return tx(g ? await run("_signCreateGroupedOrders", c.acc, g, L.length, ...L.flat(), nonce) : await run("_signCreateOrder", c.acc, ...L[0], nonce)); }
